@@ -46,13 +46,13 @@ export const Header = ({ onOpenFindReplace }: HeaderProps) => {
               </TooltipContent>
             </Tooltip>
 
-            {/* GitHub (placeholder - sem link externo) */}
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => {
+                    window.open('https://github.com/Danrley-dev/JSON-Formatter-Secure-and-Private', '_blank');
                   }}
                   className="flex items-center gap-2"
                 >
