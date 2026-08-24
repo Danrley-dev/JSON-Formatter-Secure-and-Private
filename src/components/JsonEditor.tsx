@@ -17,7 +17,7 @@ interface JsonEditorProps {
 
 export interface JsonEditorRef {
   focus: () => void;
-  setSelection: (start: number, end: number) => void;
+  setSelection: (start: number, end: number, focus?: boolean) => void;
   getSelection: () => { start: number; end: number; };
 }
 
@@ -36,10 +36,12 @@ export const JsonEditor = forwardRef<JsonEditorRef, JsonEditorProps>(({
 
   useImperativeHandle(ref, () => ({
     focus: () => textareaRef.current?.focus(),
-    setSelection: (start: number, end: number) => {
+    setSelection: (start: number, end: number, focus = true) => {
       if (textareaRef.current) {
         textareaRef.current.setSelectionRange(start, end);
-        textareaRef.current.focus();
+        if (focus) {
+          textareaRef.current.focus();
+        }
       }
     },
     getSelection: () => {

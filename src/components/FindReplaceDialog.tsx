@@ -1,5 +1,11 @@
-import { useEffect, useRef } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useRef } from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -47,15 +53,6 @@ export const FindReplaceDialog = ({
 }: FindReplaceDialogProps) => {
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (isOpen && searchInputRef.current) {
-      searchInputRef.current.focus();
-      if (state.searchTerm) {
-        searchInputRef.current.select();
-      }
-    }
-  }, [isOpen, state.searchTerm]);
-
   const handleKeyDown = (e: React.KeyboardEvent) => {
     switch (e.key) {
       case 'Enter':
@@ -86,23 +83,33 @@ export const FindReplaceDialog = ({
     }
   };
 
-  const displayCount = state.totalMatches > 0
+  const displayCount = state.regexError
+    ? ''
+    : state.totalMatches > 0
     ? `${state.currentIndex + 1} de ${state.totalMatches}`
     : state.searchTerm && !state.totalMatches
       ? 'Nenhum resultado'
       : '';
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         className="sm:max-w-[500px] max-h-[90vh] overflow-auto"
         onKeyDown={handleKeyDown}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          searchInputRef.current?.focus();
+          searchInputRef.current?.select();
+        }}
       >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Search className="h-5 w-5" />
             Buscar e Substituir
           </DialogTitle>
+          <DialogDescription className="sr-only">
+            Busque ocorrências no JSON de entrada e substitua uma ou todas elas.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -116,6 +123,8 @@ export const FindReplaceDialog = ({
                 onChange={(e) => onSearchTermChange(e.target.value)}
                 placeholder="Digite o texto a buscar..."
                 className="flex-1"
+                aria-invalid={Boolean(state.regexError)}
+                aria-describedby={state.regexError ? 'search-error' : undefined}
               />
               <div className="flex gap-1">
                 <Button
@@ -140,6 +149,11 @@ export const FindReplaceDialog = ({
             </div>
             {displayCount && (
               <p className="text-xs text-muted-foreground">{displayCount}</p>
+            )}
+            {state.regexError && (
+              <p id="search-error" className="text-xs text-destructive" role="alert">
+                {state.regexError}
+              </p>
             )}
           </div>
 

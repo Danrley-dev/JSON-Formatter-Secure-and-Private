@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback } from 'react';
 
 export interface FindReplaceState {
   searchTerm: string;
@@ -10,6 +10,7 @@ export interface FindReplaceState {
   currentIndex: number;
   totalMatches: number;
   matches: { start: number; end: number; }[];
+  regexError: string | null;
 }
 
 interface UseFindReplaceReturn {
@@ -21,7 +22,7 @@ interface UseFindReplaceReturn {
   toggleRegex: () => void;
   toggleCaseSensitive: () => void;
   toggleWholeWords: () => void;
-  findMatches: (text: string) => void;
+  findMatches: (text: string, startAt?: number) => void;
   goToNext: () => void;
   goToPrevious: () => void;
   replaceOne: (text: string, onReplace: (newText: string, position: number) => void) => void;
@@ -39,7 +40,8 @@ export const useFindReplace = (): UseFindReplaceReturn => {
     isOpen: false,
     currentIndex: -1,
     totalMatches: 0,
-    matches: []
+    matches: [],
+    regexError: null
   });
 
   const createRegexFromTerm = useCallback((term: string, caseSensitive: boolean, wholeWords: boolean, useRegex: boolean) => {
@@ -63,13 +65,14 @@ export const useFindReplace = (): UseFindReplaceReturn => {
     }
   }, []);
 
-  const findMatches = useCallback((text: string) => {
-    if (!state.searchTerm || !text) {
+  const findMatches = useCallback((text: string, startAt = 0) => {
+    if (!state.searchTerm) {
       setState(prev => ({
         ...prev,
         matches: [],
         totalMatches: 0,
-        currentIndex: -1
+        currentIndex: -1,
+        regexError: null
       }));
       return;
     }
@@ -81,7 +84,19 @@ export const useFindReplace = (): UseFindReplaceReturn => {
         ...prev,
         matches: [],
         totalMatches: 0,
-        currentIndex: -1
+        currentIndex: -1,
+        regexError: state.useRegex ? 'Expressão regular inválida' : null
+      }));
+      return;
+    }
+
+    if (!text) {
+      setState(prev => ({
+        ...prev,
+        matches: [],
+        totalMatches: 0,
+        currentIndex: -1,
+        regexError: null
       }));
       return;
     }
@@ -100,11 +115,16 @@ export const useFindReplace = (): UseFindReplaceReturn => {
       }
     }
 
+    const nextIndex = matches.findIndex(match => match.start >= startAt);
+
     setState(prev => ({
       ...prev,
       matches,
       totalMatches: matches.length,
-      currentIndex: matches.length > 0 ? 0 : -1
+      currentIndex: matches.length > 0
+        ? nextIndex >= 0 ? nextIndex : 0
+        : -1,
+      regexError: null
     }));
   }, [state.searchTerm, state.caseSensitive, state.wholeWords, state.useRegex, createRegexFromTerm]);
 
@@ -146,7 +166,7 @@ export const useFindReplace = (): UseFindReplaceReturn => {
 
     if (!regex) return 0;
 
-    const newText = text.replace(regex, state.replaceTerm);
+    const newText = text.replace(regex, () => state.replaceTerm);
     const replacementCount = state.matches.length;
 
     onReplace(newText);
@@ -173,7 +193,8 @@ export const useFindReplace = (): UseFindReplaceReturn => {
       replaceTerm: '',
       matches: [],
       totalMatches: 0,
-      currentIndex: -1
+      currentIndex: -1,
+      regexError: null
     }))
   };
 };

@@ -17,6 +17,7 @@ const Index = () => {
   const [isProcessing, setIsProcessing] = useState(false);
 
   const editorRef = useRef<JsonEditorRef>(null);
+  const pendingSearchStartRef = useRef<number | null>(null);
   const { toast } = useToast();
 
   const {
@@ -153,28 +154,33 @@ const Index = () => {
   const handleInputChange = useCallback((value: string) => {
     setInputText(value);
     clearError();
-
-    if (findState.isOpen && findState.searchTerm) {
-      findMatches(value);
-    }
-  }, [clearError, findState.isOpen, findState.searchTerm, findMatches]);
+  }, [setInputText, clearError]);
 
   const handleReplaceOne = useCallback(() => {
     replaceOne(inputText, (newText, position) => {
+      const currentMatch = findState.matches[findState.currentIndex];
+      const isEmptyMatch = currentMatch?.start === currentMatch?.end;
+      const nextSearchStart = position
+        + findState.replaceTerm.length
+        + (isEmptyMatch && !findState.replaceTerm ? 1 : 0);
+
+      if (newText !== inputText) {
+        pendingSearchStartRef.current = nextSearchStart;
+      } else {
+        findMatches(newText, nextSearchStart);
+      }
+
       setInputText(newText);
 
       setTimeout(() => {
-        editorRef.current?.setSelection(position, position + findState.replaceTerm.length);
+        editorRef.current?.setSelection(position, nextSearchStart, false);
       }, 0);
-
-      findMatches(newText);
     });
-  }, [inputText, replaceOne, findState.replaceTerm, findMatches]);
+  }, [inputText, replaceOne, setInputText, findState.currentIndex, findState.matches, findState.replaceTerm, findMatches]);
 
   const handleReplaceAll = useCallback(() => {
     const count = replaceAll(inputText, (newText) => {
       setInputText(newText);
-      findMatches(newText);
     });
 
     if (count > 0) {
@@ -184,11 +190,35 @@ const Index = () => {
         variant: "default"
       });
     }
-  }, [inputText, replaceAll, findMatches, toast]);
+  }, [inputText, replaceAll, setInputText, toast]);
+
+  const handleNextMatch = useCallback(() => {
+    if (findState.totalMatches === 0) return;
+
+    const nextIndex = (findState.currentIndex + 1) % findState.totalMatches;
+    const nextMatch = findState.matches[nextIndex];
+
+    goToNext();
+    editorRef.current?.setSelection(nextMatch.start, nextMatch.end, false);
+  }, [findState.currentIndex, findState.matches, findState.totalMatches, goToNext]);
+
+  const handlePreviousMatch = useCallback(() => {
+    if (findState.totalMatches === 0) return;
+
+    const previousIndex = findState.currentIndex <= 0
+      ? findState.totalMatches - 1
+      : findState.currentIndex - 1;
+    const previousMatch = findState.matches[previousIndex];
+
+    goToPrevious();
+    editorRef.current?.setSelection(previousMatch.start, previousMatch.end, false);
+  }, [findState.currentIndex, findState.matches, findState.totalMatches, goToPrevious]);
 
   useEffect(() => {
-    if (findState.isOpen && findState.searchTerm) {
-      findMatches(inputText);
+    if (findState.isOpen) {
+      const startAt = pendingSearchStartRef.current ?? 0;
+      pendingSearchStartRef.current = null;
+      findMatches(inputText, startAt);
     }
   }, [findState.searchTerm, findState.caseSensitive, findState.wholeWords, findState.useRegex, inputText, findMatches, findState.isOpen]);
 
@@ -275,8 +305,8 @@ const Index = () => {
         onToggleRegex={toggleRegex}
         onToggleCaseSensitive={toggleCaseSensitive}
         onToggleWholeWords={toggleWholeWords}
-        onNext={goToNext}
-        onPrevious={goToPrevious}
+        onNext={handleNextMatch}
+        onPrevious={handlePreviousMatch}
         onReplace={handleReplaceOne}
         onReplaceAll={handleReplaceAll}
         onReset={resetFind}
