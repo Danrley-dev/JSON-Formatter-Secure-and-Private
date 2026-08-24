@@ -22,7 +22,7 @@ export const CenterActions = ({
   isProcessing = false
 }: CenterActionsProps) => {
   return (
-    <div className="flex flex-col items-center justify-center gap-4 px-4">
+    <div className="flex flex-col items-center justify-center gap-4 px-4 lg:sticky lg:top-24">
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
@@ -106,7 +106,7 @@ export const CenterActions = ({
       <div className="text-center mt-2">
         <p className="text-xs text-muted-foreground">
           <kbd className="px-1.5 py-0.5 text-xs bg-muted rounded border">Ctrl</kbd> +
-          <kbd className="px-1.5 py-0.5 text-xs bg-muted rounded border ml-1">F</kbd> = Buscar
+          <kbd className="px-1.5 py-0.5 text-xs bg-muted rounded border ml-1">F</kbd> = Busca do navegador
         </p>
         <p className="text-xs text-muted-foreground mt-1">
           <kbd className="px-1.5 py-0.5 text-xs bg-muted rounded border">Ctrl</kbd> +

@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 
 interface UseKeyboardShortcutsProps {
-  onOpenFindReplace: () => void;
   onFormat: () => void;
   onUndo?: () => void;
   onRedo?: () => void;
@@ -9,7 +8,6 @@ interface UseKeyboardShortcutsProps {
 }
 
 export const useKeyboardShortcuts = ({
-  onOpenFindReplace,
   onFormat,
   onUndo,
   onRedo,
@@ -21,12 +19,6 @@ export const useKeyboardShortcuts = ({
       const isInInput = target.tagName === 'INPUT' ||
                        target.tagName === 'TEXTAREA' ||
                        target.contentEditable === 'true';
-
-      if (event.ctrlKey && event.key === 'f') {
-        event.preventDefault();
-        onOpenFindReplace();
-        return;
-      }
 
       if (event.ctrlKey && event.key === 'Enter' && !isDialogOpen) {
         event.preventDefault();
@@ -53,5 +45,5 @@ export const useKeyboardShortcuts = ({
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [onOpenFindReplace, onFormat, onUndo, onRedo, isDialogOpen]);
+  }, [onFormat, onUndo, onRedo, isDialogOpen]);
 };

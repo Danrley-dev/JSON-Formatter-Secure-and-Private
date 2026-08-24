@@ -193,7 +193,6 @@ const Index = () => {
   }, [findState.searchTerm, findState.caseSensitive, findState.wholeWords, findState.useRegex, inputText, findMatches, findState.isOpen]);
 
   useKeyboardShortcuts({
-    onOpenFindReplace: openDialog,
     onFormat: handleFormat,
     onUndo: undo,
     onRedo: redo,
@@ -230,7 +229,7 @@ const Index = () => {
             />
           </div>
 
-          <div className="lg:col-span-2 flex items-center justify-center">
+          <div className="lg:col-span-2 flex items-start justify-center lg:pt-8">
             <CenterActions
               onFormat={handleFormat}
               onCompact={handleCompact}

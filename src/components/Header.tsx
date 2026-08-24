@@ -42,7 +42,7 @@ export const Header = ({ onOpenFindReplace }: HeaderProps) => {
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
-                <p>Buscar e Substituir (Ctrl + F)</p>
+                <p>Buscar e substituir no JSON</p>
               </TooltipContent>
             </Tooltip>
 
